@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fizko-mcp"
+version = "0.1.0"
+description = "Fizko MCP server + skills for Claude Code — Chilean tax and accounting tools"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Akashi Labs", email = "hello@fizko.ai" }]
+keywords = ["fizko", "mcp", "claude", "accounting", "tax", "chile"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "fastmcp>=3.0",
+    "httpx>=0.25",
+]
+
+[project.scripts]
+fizko-mcp = "fizko_mcp.server:main"
+fizko-mcp-setup = "fizko_mcp.setup:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fizko_mcp"]
+
+[project.urls]
+Homepage = "https://fizko.ai"
+Repository = "https://github.com/fizko-dev/fizko-mcp"
