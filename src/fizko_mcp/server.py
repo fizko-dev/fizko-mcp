@@ -484,6 +484,46 @@ def company_remember(text: str) -> dict:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
+# SCHEDULES
+# ═══════════════════════════════════════════════════════════════════════════
+
+@mcp.tool()
+def schedules_list() -> dict:
+    """Listar tareas programadas (beats) del agente para la empresa activa."""
+    return _get("/api/claude-agent/schedules", {"company_id": _company()})
+
+@mcp.tool()
+def schedules_create(label: str, message: str, channel: str = "email", minute: str = "0", hour: str = "9", day_of_month: str = "*", month_of_year: str = "*", day_of_week: str = "1-5") -> dict:
+    """Crear tarea programada. El agente ejecutará 'message' según el cron y enviará por 'channel'. Default: L-V 9am."""
+    return _post("/api/claude-agent/schedules/create", {"company_id": _company(), "label": label, "message": message, "channel": channel, "cron": {"minute": minute, "hour": hour, "day_of_month": day_of_month, "month_of_year": month_of_year, "day_of_week": day_of_week}})
+
+@mcp.tool()
+def schedules_update(schedule_id: int, label: Optional[str] = None, message: Optional[str] = None, channel: Optional[str] = None, enabled: Optional[bool] = None, minute: Optional[str] = None, hour: Optional[str] = None, day_of_month: Optional[str] = None, month_of_year: Optional[str] = None, day_of_week: Optional[str] = None) -> dict:
+    """Actualizar tarea programada. Solo se actualizan los campos enviados."""
+    body: dict = {"company_id": _company()}
+    if label is not None: body["label"] = label
+    if message is not None: body["message"] = message
+    if channel is not None: body["channel"] = channel
+    if enabled is not None: body["enabled"] = enabled
+    if any(v is not None for v in [minute, hour, day_of_month, month_of_year, day_of_week]):
+        body["cron"] = {}
+        if minute is not None: body["cron"]["minute"] = minute
+        if hour is not None: body["cron"]["hour"] = hour
+        if day_of_month is not None: body["cron"]["day_of_month"] = day_of_month
+        if month_of_year is not None: body["cron"]["month_of_year"] = month_of_year
+        if day_of_week is not None: body["cron"]["day_of_week"] = day_of_week
+    return _patch(f"/api/claude-agent/schedules/{schedule_id}", body)
+
+@mcp.tool()
+def schedules_delete(schedule_id: int) -> dict:
+    """Eliminar una tarea programada."""
+    import httpx as _httpx
+    r = _httpx.delete(f"{API_URL}/api/claude-agent/schedules/{schedule_id}/delete", headers=_headers(), params={"company_id": _company()}, timeout=TIMEOUT)
+    r.raise_for_status()
+    return r.json()
+
+
+# ═══════════════════════════════════════════════════════════════════════════
 
 
 def main():
